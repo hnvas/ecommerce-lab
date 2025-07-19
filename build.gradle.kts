@@ -29,6 +29,8 @@ subprojects {
     }
 
     dependencies {
+        implementation(rootProject.libs.apache.commons)
+
         testImplementation(platform(rootProject.libs.junit.bom))
         testImplementation("org.junit.jupiter:junit-jupiter")
     }

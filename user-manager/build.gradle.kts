@@ -26,7 +26,16 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("io.projectreactor:reactor-test")
     testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation(rootProject.libs.mockito)
     testImplementation("org.testcontainers:postgresql")
     testImplementation("org.testcontainers:r2dbc")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+    val mockitoAgent = configurations.testRuntimeClasspath.get().find {
+        it.name.contains("mockito-core")
+    }
+    jvmArgs = listOf("-javaagent:${mockitoAgent!!.absolutePath}")
 }

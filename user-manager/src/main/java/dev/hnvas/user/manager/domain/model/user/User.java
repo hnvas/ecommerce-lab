@@ -1,0 +1,138 @@
+package dev.hnvas.user.manager.domain.model.user;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+
+import dev.hnvas.user.manager.domain.concerns.AggregateRoot;
+import dev.hnvas.user.manager.domain.concerns.Identifier;
+import lombok.EqualsAndHashCode;
+
+@EqualsAndHashCode(callSuper = true)
+public class User extends AggregateRoot {
+
+  private final String authId;
+  private String fullName;
+  private String email;
+  private String phone;
+  private Set<Role> roles;
+  private UserStatus status;
+  private List<Address> addresses;
+  private Preferences preferences;
+  private Instant createdAt;
+  private Instant updatedAt;
+
+  private User(
+      Identifier id,
+      String authId,
+      String fullName,
+      String email,
+      String phone,
+      Set<Role> roles,
+      UserStatus status,
+      List<Address> addresses,
+      Preferences preferences,
+      Instant createdAt,
+      Instant updatedAt) {
+    super(id);
+    this.authId = authId;
+    this.fullName = fullName;
+    this.email = email;
+    this.phone = phone;
+    this.roles = roles;
+    this.status = status;
+    this.addresses = addresses;
+    this.preferences = preferences;
+    this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
+  }
+
+  public static User create(
+      String authId,
+      String fullName,
+      String email,
+      String phone,
+      Set<Role> roles,
+      UserStatus status,
+      List<Address> addresses,
+      Preferences preferences) {
+    return new User(
+        Identifier.unique(),
+        authId,
+        fullName,
+        email,
+        phone,
+        roles,
+        status,
+        addresses,
+        preferences,
+        Instant.now(),
+        Instant.now());
+  }
+
+  public static User of(
+      Identifier id,
+      String authId,
+      String fullName,
+      String email,
+      String phone,
+      Set<Role> roles,
+      UserStatus status,
+      List<Address> addresses,
+      Preferences preferences,
+      Instant createdAt,
+      Instant updatedAt) {
+    return new User(
+        id,
+        authId,
+        fullName,
+        email,
+        phone,
+        roles,
+        status,
+        addresses,
+        preferences,
+        createdAt,
+        updatedAt);
+  }
+
+  public String authId() {
+    return authId;
+  }
+
+  public String fullName() {
+    return fullName;
+  }
+
+  public String email() {
+    return email;
+  }
+
+  public String phone() {
+    return phone;
+  }
+
+  public Set<Role> roles() {
+    return roles;
+  }
+
+  public UserStatus status() {
+    return status;
+  }
+
+  public List<Address> addresses() {
+    return addresses;
+  }
+
+  public Preferences preferences() {
+    return preferences;
+  }
+
+  public Instant createdAt() {
+    return createdAt;
+  }
+
+  public Instant updatedAt() {
+    return updatedAt;
+  }
+}

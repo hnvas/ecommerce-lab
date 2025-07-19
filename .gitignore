@@ -10,6 +10,7 @@ build/
 .idea/uiDesigner.xml
 .idea/compiler.xml
 .idea/libraries/
+.idea/dataSources*
 *.iws
 *.iml
 *.ipr
