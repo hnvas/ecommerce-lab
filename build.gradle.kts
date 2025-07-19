@@ -1,8 +1,9 @@
 plugins {
     java
-    id("org.springframework.boot") version "3.5.3" apply false
-    id("io.spring.dependency-management") version "1.1.7" apply false
-    id("com.diffplug.spotless") version "7.0.4"
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.spring.dependency.management) apply false
+    alias(libs.plugins.lombok)
+    alias(libs.plugins.spotless)
 }
 
 allprojects {
@@ -14,40 +15,46 @@ allprojects {
     }
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
+subprojects {
+    apply(plugin = "java")
+    apply(plugin = "io.freefair.lombok")
+    apply(plugin = "org.springframework.boot")
+    apply(plugin = "io.spring.dependency-management")
+    apply(plugin = "com.diffplug.spotless")
 
-configurations {
-    compileOnly {
-        extendsFrom(configurations.annotationProcessor.get())
-    }
-}
-
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    testImplementation(platform("org.junit:junit-bom:5.10.0"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-}
-
-tasks.withType<Test> {
-    useJUnitPlatform()
-}
-
-tasks.named("build") {
-    dependsOn("spotlessCheck")
-}
-
-spotless {
     java {
-        googleJavaFormat()
-        importOrder("java", "javax", "org", "com", "io", "net")
-        trimTrailingWhitespace()
-        endWithNewline()
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    dependencies {
+        testImplementation(platform(rootProject.libs.junit.bom))
+        testImplementation("org.junit.jupiter:junit-jupiter")
+    }
+
+    configurations {
+        compileOnly {
+            extendsFrom(configurations.annotationProcessor.get())
+        }
+    }
+
+    tasks.withType<Test> {
+        useJUnitPlatform()
+    }
+
+    tasks.named("build") {
+        dependsOn("spotlessCheck")
+    }
+
+    spotless {
+        java {
+            googleJavaFormat()
+            importOrder("java", "javax", "org", "com", "io", "net")
+            trimTrailingWhitespace()
+            endWithNewline()
+        }
     }
 }
+
+

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: user-manager
+  r2dbc:
+    url: r2dbc:postgresql://localhost:5432/user_management
+    username: postgresql
+    password: postgresql
+  flyway:
+    enabled: true
+    url: r2dbc:postgresql://localhost:5432/user_management
+    user: postgresql
+    password: postgresql
