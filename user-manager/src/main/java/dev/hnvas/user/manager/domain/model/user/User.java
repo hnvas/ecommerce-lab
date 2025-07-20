@@ -19,7 +19,7 @@ public class User extends AggregateRoot {
   private UserStatus status;
   private List<Address> addresses;
   private Preferences preferences;
-  private Instant createdAt;
+  private final Instant createdAt;
   private Instant updatedAt;
 
   private User(
@@ -56,6 +56,7 @@ public class User extends AggregateRoot {
       UserStatus status,
       List<Address> addresses,
       Preferences preferences) {
+    Instant now = Instant.now();
     return new User(
         Identifier.unique(),
         authId,
@@ -66,8 +67,8 @@ public class User extends AggregateRoot {
         status,
         addresses,
         preferences,
-        Instant.now(),
-        Instant.now());
+        now,
+        now);
   }
 
   public static User of(
@@ -94,6 +95,26 @@ public class User extends AggregateRoot {
         preferences,
         createdAt,
         updatedAt);
+  }
+
+  public User update(
+      String fullName,
+      String email,
+      String phone,
+      List<Address> addresses,
+      Preferences preferences) {
+    this.fullName = fullName;
+    this.email = email;
+    this.phone = phone;
+    this.addresses = addresses;
+    this.preferences = preferences;
+    this.updatedAt = Instant.now();
+    return this;
+  }
+
+  public void inactivate() {
+    this.status = UserStatus.INACTIVE;
+    this.updatedAt = Instant.now();
   }
 
   public String authId() {

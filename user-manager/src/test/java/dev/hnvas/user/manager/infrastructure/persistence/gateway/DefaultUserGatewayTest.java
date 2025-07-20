@@ -1,44 +1,46 @@
 package dev.hnvas.user.manager.infrastructure.persistence.gateway;
 
+import static dev.hnvas.user.manager.domain.model.user.UserStatus.INACTIVE;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+
 import dev.hnvas.user.manager.domain.concerns.Identifier;
+import dev.hnvas.user.manager.domain.model.user.Address;
 import dev.hnvas.user.manager.domain.model.user.User;
 import dev.hnvas.user.manager.domain.model.user.UserNotFoundException;
+import dev.hnvas.user.manager.infrastructure.persistence.AddressRecord;
 import dev.hnvas.user.manager.infrastructure.persistence.UserRecord;
+import dev.hnvas.user.manager.infrastructure.persistence.repository.AddressRepository;
 import dev.hnvas.user.manager.infrastructure.persistence.repository.UserRepository;
-import dev.hnvas.user.manager.util.providers.UserProvider;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
+import dev.hnvas.user.manager.test.IntegrationTest;
+import dev.hnvas.user.manager.test.providers.AddressProvider;
+import dev.hnvas.user.manager.test.providers.UserProvider;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
-import java.util.UUID;
+class DefaultUserGatewayTest extends IntegrationTest {
 
-import static org.mockito.ArgumentMatchers.any;
+  @Autowired private AddressRepository addressRepository;
 
-@ExtendWith(MockitoExtension.class)
-class DefaultUserGatewayTest {
+  @Autowired private UserRepository userRepository;
 
-  @Mock
-  private UserRepository userRepository;
-
-  @InjectMocks
-  private DefaultUserGateway defaultUserGateway;
+  @Autowired private DefaultUserGateway defaultUserGateway;
 
   @Test
   void create_shouldPersistAndReturnUser() {
     Identifier id = Identifier.unique();
     User user = UserProvider.randomUser(id);
 
-    Mockito.when(userRepository.save(any()))
-        .thenReturn(Mono.just(UserRecord.fromModel(user)));
-
-    StepVerifier.create(defaultUserGateway.create(user))
-        .expectNextMatches(u -> u.id().value().equals(user.id().value()))
+    StepVerifier.create(defaultUserGateway.save(user))
+        .expectNextMatches(
+            u ->
+                u.id().value().equals(user.id().value())
+                    && u.addresses().size() == user.addresses().size())
         .verifyComplete();
   }
 
@@ -47,21 +49,24 @@ class DefaultUserGatewayTest {
     Identifier id = Identifier.unique();
     User user = UserProvider.randomUser(id);
     UserRecord record = UserRecord.fromModel(user);
+    List<Address> addressList = AddressProvider.bulkAddresses(2);
+    Flux<AddressRecord> addresses =
+        Flux.fromIterable(addressList).map(a -> AddressRecord.fromModel(a, id));
+    Mono<Void> setup =
+        Mono.when(addressRepository.saveAll(addresses).then(), userRepository.save(record).then());
 
-    Mockito.when(userRepository.findById(UUID.fromString(id.value())))
-        .thenReturn(Mono.just(record));
-
-    StepVerifier.create(defaultUserGateway.findById(id))
-        .expectNextMatches(opt -> opt.isPresent() && opt.get().id().value().equals(id.value()))
+    StepVerifier.create(setup.then(defaultUserGateway.findById(id)))
+        .expectNextMatches(
+            opt ->
+                opt.isPresent()
+                    && opt.get().id().value().equals(id.value())
+                    && opt.get().addresses().size() == addressList.size())
         .verifyComplete();
   }
 
   @Test
   void findById_shouldErrorWhenUserNotFound() {
     Identifier id = Identifier.unique();
-
-    Mockito.when(userRepository.findById(UUID.fromString(id.value())))
-        .thenReturn(Mono.empty());
 
     StepVerifier.create(defaultUserGateway.findById(id))
         .expectErrorMatches(
@@ -73,12 +78,13 @@ class DefaultUserGatewayTest {
   void update_shouldPersistAndReturnUpdatedUser() {
     Identifier id = Identifier.unique();
     User user = UserProvider.randomUser(id);
+    UserRecord record = UserRecord.fromModel(user);
+    Mono<UserRecord> setupUser = userRepository.save(record);
 
-    Mockito.when(userRepository.save(any()))
-        .thenReturn(Mono.just(UserRecord.fromModel(user)));
+    user.inactivate();
 
-    StepVerifier.create(defaultUserGateway.update(user))
-        .expectNextMatches(u -> u.id().value().equals(user.id().value()))
+    StepVerifier.create(setupUser.then(defaultUserGateway.save(user)))
+        .expectNextMatches(u -> u.id().value().equals(user.id().value()) && u.status().is(INACTIVE))
         .verifyComplete();
   }
 
@@ -87,34 +93,44 @@ class DefaultUserGatewayTest {
     Identifier id = Identifier.unique();
     User user = UserProvider.randomUser(id);
 
-    Mockito.when(userRepository.save(any()))
-        .thenReturn(Mono.error(new RuntimeException("DB error")));
+    user.inactivate();
 
-    StepVerifier.create(defaultUserGateway.update(user))
-        .expectErrorMatches(e -> e instanceof RuntimeException && e.getMessage().equals("DB error"))
+    StepVerifier.create(defaultUserGateway.save(user))
+        .expectErrorMatches(e -> e instanceof DataAccessException)
         .verify();
   }
 
   @Test
   void fetchAll_shouldReturnAllUsers() {
+    List<Address> addressList1 = AddressProvider.bulkAddresses(2);
     User user1 = UserProvider.randomUser(Identifier.unique());
     User user2 = UserProvider.randomUser(Identifier.unique());
 
-    Mockito.when(userRepository.findAll())
-        .thenReturn(Flux.just(UserRecord.fromModel(user1), UserRecord.fromModel(user2)));
+    Flux<AddressRecord> addresses1 =
+        Flux.fromIterable(addressList1)
+            .map(a -> AddressRecord.fromModel(a, user1.id()))
+            .flatMap(addressRepository::save);
 
-    StepVerifier.create(defaultUserGateway.fetchAll())
-        .expectNextMatches(u -> u.id().value().equals(user1.id().value()))
-        .expectNextMatches(u -> u.id().value().equals(user2.id().value()))
+    Flux<UserRecord> userSetup =
+        Flux.just(user1, user2).map(UserRecord::fromModel).flatMap(userRepository::save);
+
+    Mono<Void> setup = Mono.when(userSetup.then(), addresses1.then());
+
+    StepVerifier.create(setup.thenMany(defaultUserGateway.fetchAll()).collectList())
+        .assertNext(
+            fetchedUsers -> {
+              List<Identifier> expectedIds = List.of(user1.id(), user2.id());
+              List<Identifier> actualIds = fetchedUsers.stream().map(User::id).toList();
+              List<Address> actualAddresses =
+                  fetchedUsers.stream().flatMap(u -> u.addresses().stream()).toList();
+              assert actualIds.containsAll(expectedIds) && expectedIds.containsAll(actualIds);
+              assert actualAddresses.size() == addressList1.size();
+            })
         .verifyComplete();
   }
 
   @Test
   void fetchAll_shouldReturnEmptyWhenNoUsers() {
-    Mockito.when(userRepository.findAll())
-        .thenReturn(Flux.empty());
-
-    StepVerifier.create(defaultUserGateway.fetchAll())
-        .verifyComplete();
+    StepVerifier.create(defaultUserGateway.fetchAll()).verifyComplete();
   }
 }

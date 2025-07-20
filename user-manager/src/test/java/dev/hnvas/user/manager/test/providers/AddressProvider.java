@@ -1,23 +1,24 @@
-package dev.hnvas.user.manager.util.providers;
+package dev.hnvas.user.manager.test.providers;
 
-import dev.hnvas.user.manager.domain.concerns.Identifier;
-import dev.hnvas.user.manager.domain.model.user.Address;
 import java.time.Instant;
 import java.util.List;
 import java.util.Random;
+
 import org.testcontainers.shaded.org.apache.commons.lang3.RandomStringUtils;
 
-public class AddressProvider {
+import dev.hnvas.user.manager.domain.concerns.Identifier;
+import dev.hnvas.user.manager.domain.model.user.Address;
 
-  private final static Random random = new Random();
+public final class AddressProvider {
+
+  private static final Random random = new Random();
 
   public static List<Address> bulkAddresses(int size) {
-    return random.ints(size, 1, Integer.MAX_VALUE)
-        .mapToObj(i -> randomAddress())
-        .toList();
+    return random.ints(size, 1, Integer.MAX_VALUE).mapToObj(i -> randomAddress()).toList();
   }
 
   public static Address randomAddress() {
+    Instant now = Instant.now();
     return Address.of(
         Identifier.unique(),
         RandomStringUtils.randomAlphabetic(5, 10),
@@ -30,9 +31,7 @@ public class AddressProvider {
         RandomStringUtils.randomAlphabetic(10, 30),
         RandomStringUtils.randomAlphanumeric(10, 15),
         random.nextBoolean(),
-        Instant.ofEpochMilli(random.nextLong()),
-        Instant.ofEpochMilli(random.nextLong())
-    );
+        now,
+        now);
   }
-
 }

@@ -1,52 +1,60 @@
 package dev.hnvas.user.manager.infrastructure.persistence;
 
-import dev.hnvas.user.manager.domain.model.user.Address;
-import dev.hnvas.user.manager.util.providers.AddressProvider;
+import static org.junit.jupiter.api.Assertions.*;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import dev.hnvas.user.manager.domain.concerns.Identifier;
+import dev.hnvas.user.manager.domain.model.user.Address;
+import dev.hnvas.user.manager.test.providers.AddressProvider;
 
 class AddressRecordTest {
 
-    @Test
-    void fromModel_shouldConvertAddressToAddressRecord() {
-        Address address = AddressProvider.randomAddress();
+  @Test
+  void fromModel_shouldConvertAddressToAddressRecord() {
+    Identifier userId = Identifier.unique();
+    Address address = AddressProvider.randomAddress();
 
-        AddressRecord record = AddressRecord.fromModel(address);
+    AddressRecord record = AddressRecord.fromModel(address, userId);
 
-        assertEquals(address.id().value(), record.id().toString());
-        assertEquals(address.label(), record.label());
-        assertEquals(address.street(), record.street());
-        assertEquals(address.number(), record.number());
-        assertEquals(address.complement(), record.complement());
-        assertEquals(address.neighborhood(), record.neighborhood());
-        assertEquals(address.city(), record.city());
-        assertEquals(address.state(), record.state());
-        assertEquals(address.country(), record.country());
-        assertEquals(address.postalCode(), record.postalCode());
-        assertEquals(address.isDefault(), record.isDefault());
-        assertEquals(address.createdAt(), record.createdAt());
-        assertEquals(address.updatedAt(), record.updatedAt());
-    }
+    assertNotNull(record.getId());
+    assertEquals(address.id().value(), record.getId().toString());
+    assertEquals(userId.value(), record.getUserId().toString());
+    assertEquals(address.label(), record.getLabel());
+    assertEquals(address.street(), record.getStreet());
+    assertEquals(address.number(), record.getNumber());
+    assertEquals(address.complement(), record.getComplement());
+    assertEquals(address.neighborhood(), record.getNeighborhood());
+    assertEquals(address.city(), record.getCity());
+    assertEquals(address.state(), record.getState());
+    assertEquals(address.country(), record.getCountry());
+    assertEquals(address.postalCode(), record.getPostalCode());
+    assertEquals(address.isDefault(), record.isDefault());
+    assertEquals(address.createdAt(), record.getCreatedAt());
+    assertEquals(address.updatedAt(), record.getUpdatedAt());
+  }
 
-    @Test
-    void toModel_shouldConvertAddressRecordToAddress() {
-        AddressRecord record = AddressRecord.fromModel(AddressProvider.randomAddress());
+  @Test
+  void toModel_shouldConvertAddressRecordToAddress() {
+    Identifier userId = Identifier.unique();
+    Address address = AddressProvider.randomAddress();
+    AddressRecord record = AddressRecord.fromModel(address, userId);
 
-        Address result = AddressRecord.toModel(record);
+    Address result = record.toModel();
 
-        assertEquals(record.id().toString(), result.id().value());
-        assertEquals(record.label(), result.label());
-        assertEquals(record.street(), result.street());
-        assertEquals(record.number(), result.number());
-        assertEquals(record.complement(), result.complement());
-        assertEquals(record.neighborhood(), result.neighborhood());
-        assertEquals(record.city(), result.city());
-        assertEquals(record.state(), result.state());
-        assertEquals(record.country(), result.country());
-        assertEquals(record.postalCode(), result.postalCode());
-        assertEquals(record.isDefault(), result.isDefault());
-        assertEquals(record.createdAt(), result.createdAt());
-        assertEquals(record.updatedAt(), result.updatedAt());
-    }
+    assertNotNull(record.getId());
+    assertEquals(record.getId().toString(), result.id().value());
+    assertEquals(record.getLabel(), result.label());
+    assertEquals(record.getStreet(), result.street());
+    assertEquals(record.getNumber(), result.number());
+    assertEquals(record.getComplement(), result.complement());
+    assertEquals(record.getNeighborhood(), result.neighborhood());
+    assertEquals(record.getCity(), result.city());
+    assertEquals(record.getState(), result.state());
+    assertEquals(record.getCountry(), result.country());
+    assertEquals(record.getPostalCode(), result.postalCode());
+    assertEquals(record.isDefault(), result.isDefault());
+    assertEquals(record.getCreatedAt(), result.createdAt());
+    assertEquals(record.getUpdatedAt(), result.updatedAt());
+  }
 }

@@ -1,12 +1,26 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+logging:
+  pattern:
+    console: "%green([%d{yyyy-MM-dd HH:mm:ss.SSS}]) %magenta([%t]) %highlight([%level]) %cyan([%C{1}->%method:%line]): %msg%n"
+
+db:
+  host: localhost
+  port: 5432
+  username: postgresql
+  password: postgresql
+
 spring:
   application:
     name: user-manager
   r2dbc:
-    url: r2dbc:postgresql://localhost:5432/user_management
-    username: postgresql
-    password: postgresql
+    url: r2dbc:postgresql://${db.host}:${db.port}/user_management?serverTimezone=UTC&characterEncoding=UTF-8
+    username: ${db.username}
+    password: ${db.password}
   flyway:
     enabled: true
-    url: r2dbc:postgresql://localhost:5432/user_management
-    user: postgresql
-    password: postgresql
+    url: jdbc:postgresql://${db.host}:${db.port}/user_management?serverTimezone=UTC&characterEncoding=UTF-8
+    user: ${spring.r2dbc.username}
+    password: ${spring.r2dbc.password}

@@ -62,6 +62,7 @@ public class Address extends Entity {
       String country,
       String postalCode,
       boolean isDefault) {
+    Instant now = Instant.now();
     return new Address(
         Identifier.unique(),
         label,
@@ -74,8 +75,8 @@ public class Address extends Entity {
         country,
         postalCode,
         isDefault,
-        Instant.now(),
-        Instant.now());
+        now,
+        now);
   }
 
   public static Address of(

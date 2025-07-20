@@ -8,11 +8,9 @@ import reactor.core.publisher.Mono;
 
 public interface EntityGateway<E extends Entity> {
 
-  Mono<E> create(E entity);
+  Mono<E> save(E entity);
 
   Mono<Optional<User>> findById(Identifier id);
-
-  Mono<E> update(E entity);
 
   Flux<E> fetchAll();
 }

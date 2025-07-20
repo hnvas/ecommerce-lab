@@ -4,30 +4,37 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Table;
 
 import dev.hnvas.user.manager.domain.concerns.Identifier;
 import dev.hnvas.user.manager.domain.model.user.Address;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 @Table(name = "addresses")
-public record AddressRecord(
-    @Id UUID id,
-    String label,
-    String street,
-    String number,
-    String complement,
-    String neighborhood,
-    String city,
-    String state,
-    String country,
-    String postalCode,
-    boolean isDefault,
-    Instant createdAt,
-    Instant updatedAt) {
+@AllArgsConstructor
+@Getter
+public final class AddressRecord implements Persistable<UUID> {
+  @Id private UUID id;
+  private UUID userId;
+  private String label;
+  private String number;
+  private String complement;
+  private String neighborhood;
+  private String street;
+  private String city;
+  private String state;
+  private String country;
+  private String postalCode;
+  private boolean isDefault;
+  private Instant createdAt;
+  private Instant updatedAt;
 
-  public static AddressRecord fromModel(Address address) {
+  public static AddressRecord fromModel(Address address, Identifier userId) {
     return new AddressRecord(
         UUID.fromString(address.id().value()),
+        UUID.fromString(userId.value()),
         address.label(),
         address.street(),
         address.number(),
@@ -42,20 +49,25 @@ public record AddressRecord(
         address.updatedAt());
   }
 
-  public static Address toModel(AddressRecord record) {
+  public Address toModel() {
     return Address.of(
-        Identifier.of(record.id),
-        record.label(),
-        record.street(),
-        record.number(),
-        record.complement(),
-        record.neighborhood(),
-        record.city(),
-        record.state(),
-        record.country(),
-        record.postalCode(),
-        record.isDefault(),
-        record.createdAt(),
-        record.updatedAt());
+        Identifier.of(id),
+        label,
+        street,
+        number,
+        complement,
+        neighborhood,
+        city,
+        state,
+        country,
+        postalCode,
+        isDefault,
+        createdAt,
+        updatedAt);
+  }
+
+  @Override
+  public boolean isNew() {
+    return createdAt.compareTo(updatedAt) == 0;
   }
 }

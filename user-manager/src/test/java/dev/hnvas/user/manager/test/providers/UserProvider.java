@@ -1,6 +1,14 @@
-package dev.hnvas.user.manager.util.providers;
+package dev.hnvas.user.manager.test.providers;
 
 import static java.util.stream.Collectors.toSet;
+
+import java.time.Instant;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.IntStream;
+
+import org.testcontainers.shaded.org.apache.commons.lang3.RandomStringUtils;
 
 import dev.hnvas.user.manager.domain.concerns.Identifier;
 import dev.hnvas.user.manager.domain.model.user.NotificationPreferences;
@@ -8,18 +16,13 @@ import dev.hnvas.user.manager.domain.model.user.Preferences;
 import dev.hnvas.user.manager.domain.model.user.Role;
 import dev.hnvas.user.manager.domain.model.user.User;
 import dev.hnvas.user.manager.domain.model.user.UserStatus;
-import java.time.Instant;
-import java.util.Random;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.IntStream;
-import org.testcontainers.shaded.org.apache.commons.lang3.RandomStringUtils;
 
 public final class UserProvider {
 
-  private final static Random random = new Random();
+  private static final Random random = new Random();
 
   public static User randomUser(Identifier id) {
+    Instant now = Instant.now();
     return User.of(
         id,
         UUID.randomUUID().toString(),
@@ -30,20 +33,15 @@ public final class UserProvider {
         randomUserStatus(),
         AddressProvider.bulkAddresses(random.nextInt(5)),
         randomPreferences(),
-        Instant.ofEpochMilli(random.nextLong()),
-        Instant.ofEpochMilli(random.nextLong())
-    );
+        now,
+        now);
   }
 
   public static Preferences randomPreferences() {
     return Preferences.of(
         random.nextBoolean(),
         NotificationPreferences.of(
-            random.nextBoolean(),
-            random.nextBoolean(),
-            random.nextBoolean()
-        )
-    );
+            random.nextBoolean(), random.nextBoolean(), random.nextBoolean()));
   }
 
   public static UserStatus randomUserStatus() {
@@ -51,7 +49,8 @@ public final class UserProvider {
   }
 
   public static Set<Role> randomRoles(Integer size) {
-    return IntStream.of(size).mapToObj(i -> Role.values()[random.nextInt(Role.values().length)])
+    return IntStream.of(size)
+        .mapToObj(i -> Role.values()[random.nextInt(Role.values().length)])
         .collect(toSet());
   }
 }

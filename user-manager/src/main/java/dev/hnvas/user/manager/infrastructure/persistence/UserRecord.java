@@ -1,36 +1,43 @@
 package dev.hnvas.user.manager.infrastructure.persistence;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Table;
 
 import dev.hnvas.user.manager.domain.concerns.Identifier;
+import dev.hnvas.user.manager.domain.model.user.Address;
 import dev.hnvas.user.manager.domain.model.user.NotificationPreferences;
 import dev.hnvas.user.manager.domain.model.user.Preferences;
 import dev.hnvas.user.manager.domain.model.user.Role;
 import dev.hnvas.user.manager.domain.model.user.User;
 import dev.hnvas.user.manager.domain.model.user.UserStatus;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 @Table(name = "users")
-public record UserRecord(
-    @Id UUID id,
-    String authId,
-    String fullName,
-    String email,
-    String phone,
-    Set<Role> roles,
-    UserStatus status,
-    List<AddressRecord> addresses,
-    boolean marketingOptIn,
-    boolean sendEmail,
-    boolean sendSms,
-    boolean sendPush,
-    Instant createdAt,
-    Instant updatedAt) {
+@Getter
+@AllArgsConstructor
+public final class UserRecord implements Persistable<UUID> {
+
+  @Id private UUID id;
+  private String authId;
+  private String fullName;
+  private String email;
+  private String phone;
+  private Set<Role> roles;
+  private UserStatus status;
+  private boolean marketingOptIn;
+  private boolean sendEmail;
+  private boolean sendSms;
+  private boolean sendPush;
+  private Instant createdAt;
+  private Instant updatedAt;
 
   public static UserRecord fromModel(User user) {
     return new UserRecord(
@@ -41,7 +48,6 @@ public record UserRecord(
         user.phone(),
         user.roles(),
         user.status(),
-        user.addresses().stream().map(AddressRecord::fromModel).toList(),
         user.preferences().marketingOptIn(),
         user.preferences().notificationPreferences().email(),
         user.preferences().notificationPreferences().sms(),
@@ -50,20 +56,29 @@ public record UserRecord(
         user.updatedAt());
   }
 
-  public static User toModel(UserRecord record, List<AddressRecord> addresses) {
+  public User toModel(List<Address> addresses) {
     return User.of(
-        Identifier.of(record.id),
-        record.authId(),
-        record.fullName(),
-        record.email(),
-        record.phone(),
-        record.roles(),
-        record.status(),
-        addresses.stream().map(AddressRecord::toModel).toList(),
+        Identifier.of(this.id),
+        this.authId,
+        this.fullName,
+        this.email,
+        this.phone,
+        this.roles,
+        this.status,
+        addresses,
         Preferences.of(
-            record.marketingOptIn(),
-            NotificationPreferences.of(record.sendEmail(), record.sendSms(), record.sendPush())),
-        record.createdAt(),
-        record.updatedAt);
+            this.marketingOptIn,
+            NotificationPreferences.of(this.sendEmail, this.sendSms, this.sendPush)),
+        this.createdAt,
+        this.updatedAt);
+  }
+
+  public User toModel() {
+    return toModel(new ArrayList<>());
+  }
+
+  @Override
+  public boolean isNew() {
+    return createdAt.compareTo(updatedAt) == 0;
   }
 }

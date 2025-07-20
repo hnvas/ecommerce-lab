@@ -39,3 +39,17 @@ tasks.withType<Test> {
     }
     jvmArgs = listOf("-javaagent:${mockitoAgent!!.absolutePath}")
 }
+
+tasks.register<Test>("integrationTests") {
+    group = "verification"
+    useJUnitPlatform {
+        includeTags("integrationTest")
+    }
+}
+
+tasks.named<Test>("test") {
+    group = "verification"
+    useJUnitPlatform {
+        excludeTags("integrationTest")
+    }
+}
