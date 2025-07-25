@@ -1,8 +1,11 @@
 package dev.hnvas.user.manager.test.providers;
 
+import static dev.hnvas.user.manager.domain.model.user.UserStatus.ACTIVE;
+import static dev.hnvas.user.manager.domain.model.user.UserStatus.INACTIVE;
 import static java.util.stream.Collectors.toSet;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -45,7 +48,7 @@ public final class UserProvider {
   }
 
   public static UserStatus randomUserStatus() {
-    return UserStatus.values()[random.nextInt(UserStatus.values().length)];
+    return List.of(ACTIVE, INACTIVE).get(random.nextInt(0, 2));
   }
 
   public static Set<Role> randomRoles(Integer size) {

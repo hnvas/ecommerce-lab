@@ -4,9 +4,7 @@ import java.time.Instant;
 
 import dev.hnvas.user.manager.domain.concerns.Entity;
 import dev.hnvas.user.manager.domain.concerns.Identifier;
-import lombok.EqualsAndHashCode;
 
-@EqualsAndHashCode(callSuper = true)
 public class Address extends Entity {
 
   private String label;

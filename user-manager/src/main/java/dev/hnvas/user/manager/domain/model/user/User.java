@@ -6,16 +6,14 @@ import java.util.Set;
 
 import dev.hnvas.user.manager.domain.concerns.AggregateRoot;
 import dev.hnvas.user.manager.domain.concerns.Identifier;
-import lombok.EqualsAndHashCode;
 
-@EqualsAndHashCode(callSuper = true)
 public class User extends AggregateRoot {
 
   private final String authId;
   private String fullName;
   private String email;
   private String phone;
-  private Set<Role> roles;
+  private final Set<Role> roles;
   private UserStatus status;
   private List<Address> addresses;
   private Preferences preferences;
@@ -103,6 +101,9 @@ public class User extends AggregateRoot {
       String phone,
       List<Address> addresses,
       Preferences preferences) {
+    if (this.status == UserStatus.DELETED) {
+      throw new IllegalStateException("Cannot update a deleted user.");
+    }
     this.fullName = fullName;
     this.email = email;
     this.phone = phone;
@@ -112,9 +113,13 @@ public class User extends AggregateRoot {
     return this;
   }
 
-  public void inactivate() {
-    this.status = UserStatus.INACTIVE;
-    this.updatedAt = Instant.now();
+  public void withStatus(UserStatus status) {
+    if (this.status == UserStatus.DELETED) {
+      throw new IllegalStateException("User is already deleted.");
+    } else if (this.status != status) {
+      this.status = status;
+      this.updatedAt = Instant.now();
+    }
   }
 
   public String authId() {

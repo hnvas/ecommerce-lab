@@ -2,8 +2,10 @@ package dev.hnvas.user.manager.infrastructure.persistence.gateway;
 
 import static dev.hnvas.user.manager.domain.model.user.UserStatus.INACTIVE;
 
+import dev.hnvas.user.manager.domain.model.user.UserStatus;
 import java.util.List;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -40,7 +42,7 @@ class DefaultUserGatewayTest extends IntegrationTest {
         .expectNextMatches(
             u ->
                 u.id().value().equals(user.id().value())
-                    && u.addresses().size() == user.addresses().size())
+                    && CollectionUtils.isEqualCollection(u.addresses(), user.addresses()))
         .verifyComplete();
   }
 
@@ -53,7 +55,7 @@ class DefaultUserGatewayTest extends IntegrationTest {
     Flux<AddressRecord> addresses =
         Flux.fromIterable(addressList).map(a -> AddressRecord.fromModel(a, id));
     Mono<Void> setup =
-        Mono.when(addressRepository.saveAll(addresses).then(), userRepository.save(record).then());
+        Mono.when(userRepository.save(record).then(addressRepository.saveAll(addresses).then()));
 
     StepVerifier.create(setup.then(defaultUserGateway.findById(id)))
         .expectNextMatches(
@@ -81,7 +83,7 @@ class DefaultUserGatewayTest extends IntegrationTest {
     UserRecord record = UserRecord.fromModel(user);
     Mono<UserRecord> setupUser = userRepository.save(record);
 
-    user.inactivate();
+    user.withStatus(UserStatus.INACTIVE);
 
     StepVerifier.create(setupUser.then(defaultUserGateway.save(user)))
         .expectNextMatches(u -> u.id().value().equals(user.id().value()) && u.status().is(INACTIVE))
@@ -93,7 +95,7 @@ class DefaultUserGatewayTest extends IntegrationTest {
     Identifier id = Identifier.unique();
     User user = UserProvider.randomUser(id);
 
-    user.inactivate();
+    user.withStatus(UserStatus.INACTIVE);
 
     StepVerifier.create(defaultUserGateway.save(user))
         .expectErrorMatches(e -> e instanceof DataAccessException)

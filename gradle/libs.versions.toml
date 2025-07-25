@@ -1,10 +1,11 @@
 [plugins]
-spring-boot = { id = "org.springframework.boot", version = "3.5.3" }
-spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7"}
-lombok = { id = "io.freefair.lombok", version = "8.12.2" }
-spotless = { id = "com.diffplug.spotless", version = "7.0.4" }
+spring-boot = "org.springframework.boot:3.5.3"
+spring-dependency-management = "io.spring.dependency-management:1.1.7"
+lombok = "io.freefair.lombok:8.12.2"
+spotless = "com.diffplug.spotless:7.0.4"
 
 [libraries]
-junit-bom = { group = "org.junit", name = "junit-bom", version = "5.13.3" }
-mockito = { group = "org.mockito", name = "mockito-core", version = "5.18.0"}
-apache-commons = { group = "org.apache.commons", name = "commons-lang3", version = "3.12.0" }
+junit-bom = "org.junit:junit-bom:5.13.3"
+mockito = "org.mockito:mockito-core:5.18.0"
+commons-lang = "org.apache.commons:commons-lang3:3.18.0"
+commons-collections = "org.apache.commons:commons-collections4:4.5.0"

@@ -1,0 +1,6 @@
+logging:
+  level:
+    dev.hnvas: DEBUG
+    org.springframework.r2dbc: INFO
+    io.r2dbc: INFO
+    org.testcontainers: INFO
