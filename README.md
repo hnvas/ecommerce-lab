@@ -50,13 +50,28 @@ The platform consists of the following microservices:
 | Observability MVP complete  | YYYY-MM-DD  | ⬜️     |
 
 ## Project Structure
+```
+ecommerce-platform/
+├── buildSrc/                  # Shared build logic
+├── docs/                      # Documentation
+│   ├── architecture/          # Architecture diagrams
+│   ├── adr/                   # Architecture Decision Records
+│   └── sprint-notes/          # Sprint retrospectives
+├── user-management-service/   # User authentication and profiles
+├── product-catalog-service/   # Product catalog management
+├── order-service/             # Order processing
+├── payment-service/           # Payment handling (mock)
+└── notification-service/      # User notifications
+```
 
-- `ecommerce-platform/` (root project, common configs)
-- `user-management-service/`
-- `product-catalog-service/`
-- `order-service/`
-- `payment-service/` (optional)
-- `notification-service/` (optional)
+
+## Development Guidelines
+
+* Code follows a clean architecture approach with domain-driven design principles
+* Services communicate asynchronously when possible
+* Each change should include appropriate tests (target: 90%+ coverage)
+* All endpoints should be secured with appropriate scopes and roles
+* Include observability aspects (metrics, logs, traces) from the start
 
 ## Getting Started
 
@@ -84,31 +99,14 @@ The platform consists of the following microservices:
     # Repeat for other services
     ```
 
-## Out of Scope
+## Observability
 
-This project will **not include**:
+* Prometheus endpoint available at `/actuator/prometheus` on each service
+* Grafana dashboards provided in `docs/observability/dashboards/`
+* Distributed tracing with Zipkin/Jaeger
 
-- Frontend implementation (web or mobile)
-- Real payment gateway integrations (mocked only)
-- Recommendation engines, advanced search, or analytics
-- Marketplace functionality (no `SELLER` role)
-
-## Project Assumptions
-
-1. The team has autonomy for technical and architectural decisions
-2. Load testing using tools like JMeter or Gatling is feasible
-3. Development environment will run locally using Docker
-4. OAuth2 server will be implemented as a separate (mockable) service
-
-## Project Constraints
-
-- **Project Start Date**: 07/27/2025
-- **Go-Live Date**: N/A (study project)
-- **Project End Date**: Open
-- **Budget**: none
-- **Quality**: min. 90% test coverage, latency < 300ms
-- **Equipment/Staff**: 1 developer (Henrique)
-- **Regulatory**: none
+## License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 ## Documentation
 
